@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who's Updating Today? - The Wheel of Fate</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg-primary: #0f0c29;
+    --bg-secondary: #302b63;
+    --bg-tertiary: #24243e;
+    --accent-1: #ff6b6b;
+    --accent-2: #feca57;
+    --accent-3: #48dbfb;
+    --accent-4: #ff9ff3;
+    --accent-5: #54a0ff;
+    --accent-6: #5f27cd;
+    --accent-7: #01a3a4;
+    --text-primary: #ffffff;
+    --text-secondary: #b8b8d4;
+    --card-bg: rgba(255,255,255,0.06);
+    --card-border: rgba(255,255,255,0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary), var(--bg-tertiary));
+    min-height: 100vh;
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  /* Floating background elements */
+  .bg-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 0;
+    animation: float 20s ease-in-out infinite;
+  }
+  .bg-orb:nth-child(1) { width: 400px; height: 400px; background: var(--accent-1); top: -100px; left: -100px; }
+  .bg-orb:nth-child(2) { width: 300px; height: 300px; background: var(--accent-3); top: 50%; right: -50px; animation-delay: -7s; }
+  .bg-orb:nth-child(3) { width: 350px; height: 350px; background: var(--accent-4); bottom: -100px; left: 30%; animation-delay: -14s; }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -30px) scale(1.05); }
+    66% { transform: translate(-20px, 20px) scale(0.95); }
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 30px 0 20px;
+  }
+
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.8rem;
+    background: linear-gradient(135deg, var(--accent-2), var(--accent-1), var(--accent-4));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    margin-bottom: 8px;
+    animation: titlePulse 3s ease-in-out infinite;
+  }
+
+  @keyframes titlePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+  }
+
+  header p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .subtitle-emoji {
+    font-size: 1.4rem;
+    display: inline-block;
+    animation: wiggle 2s ease-in-out infinite;
+  }
+
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(15deg); }
+    75% { transform: rotate(-15deg); }
+  }
+
+  /* Main layout */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 30px;
+    margin-top: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .main-layout { grid-template-columns: 1fr; }
+  }
+
+  /* Sidebar */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+
+  .card h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Team member checkboxes */
+  .member-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .member-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid transparent;
+    transition: all 0.3s;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .member-item:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.1);
+  }
+
+  .member-item.absent {
+    opacity: 0.4;
+    text-decoration: line-through;
+  }
+
+  .member-item .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  }
+
+  .member-item .name {
+    flex: 1;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .custom-checkbox {
+    width: 22px;
+    height: 22px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .member-item.checked .custom-checkbox {
+    background: var(--accent-3);
+    border-color: var(--accent-3);
+  }
+
+  .custom-checkbox svg {
+    width: 14px;
+    height: 14px;
+    stroke: white;
+    stroke-width: 3;
+    fill: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .member-item.checked .custom-checkbox svg {
+    opacity: 1;
+  }
+
+  /* Buttons */
+  .btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-4));
+    color: white;
+    font-size: 1.15rem;
+    padding: 16px 24px;
+    box-shadow: 0 4px 20px rgba(255, 107, 107, 0.4);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 30px rgba(255, 107, 107, 0.6);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255,255,255,0.15);
+  }
+
+  .btn-small {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    border-radius: 8px;
+  }
+
+  /* Wheel area */
+  .wheel-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .wheel-container {
+    position: relative;
+    width: 420px;
+    height: 420px;
+  }
+
+  @media (max-width: 500px) {
+    .wheel-container { width: 300px; height: 300px; }
+  }
+
+  .wheel-wrapper {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  canvas#wheel {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    box-shadow: 0 0 40px rgba(255,107,107,0.2), 0 0 80px rgba(72,219,251,0.1);
+    transition: box-shadow 0.3s;
+  }
+
+  canvas#wheel.spinning {
+    box-shadow: 0 0 60px rgba(255,107,107,0.4), 0 0 120px rgba(72,219,251,0.2);
+  }
+
+  /* Pointer */
+  .pointer {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+  }
+
+  .pointer svg {
+    width: 40px;
+    height: 45px;
+  }
+
+  /* Center button on wheel */
+  .wheel-center-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border: 3px solid rgba(255,255,255,0.2);
+    color: white;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.7rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+  }
+
+  .wheel-center-btn:hover {
+    transform: translate(-50%, -50%) scale(1.1);
+    border-color: var(--accent-2);
+  }
+
+  /* Result display */
+  .result-display {
+    text-align: center;
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .result-display .chosen-name {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.2rem;
+    background: linear-gradient(135deg, var(--accent-2), var(--accent-1));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: resultBounce 0.6s ease-out;
+  }
+
+  .result-display .chosen-subtitle {
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-top: 4px;
+    font-size: 1rem;
+  }
+
+  @keyframes resultBounce {
+    0% { transform: scale(0); opacity: 0; }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* History */
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  .history-list::-webkit-scrollbar { width: 4px; }
+  .history-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+
+  .history-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.03);
+    font-size: 0.85rem;
+  }
+
+  .history-item .round-num {
+    font-family: 'Fredoka One', cursive;
+    color: var(--accent-3);
+    min-width: 24px;
+  }
+
+  .history-item .history-name {
+    font-weight: 700;
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .stat-badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Fun facts */
+  .fun-fact {
+    font-style: italic;
+    color: var(--text-secondary);
+    text-align: center;
+    font-size: 0.9rem;
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+    line-height: 1.5;
+  }
+
+  /* Excuse generator */
+  .excuse-box {
+    padding: 14px;
+    border-radius: 10px;
+    background: rgba(255,107,107,0.08);
+    border: 1px solid rgba(255,107,107,0.15);
+    font-size: 0.9rem;
+    color: var(--accent-1);
+    font-weight: 600;
+    text-align: center;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Confetti canvas */
+  #confetti-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* Quick actions */
+  .quick-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .quick-actions .btn { flex: 1; }
+
+  /* Sound toggle */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+  }
+
+  .toggle-label {
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .toggle-switch {
+    width: 44px;
+    height: 24px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .toggle-switch.active {
+    background: var(--accent-3);
+  }
+
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    top: 2px;
+    left: 2px;
+    transition: transform 0.3s;
+  }
+
+  .toggle-switch.active::after {
+    transform: translateX(20px);
+  }
+
+  /* Drum roll overlay */
+  .drum-roll-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .drum-roll-overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drum-roll-text {
+    font-family: 'Fredoka One', cursive;
+    font-size: 3rem;
+    color: var(--accent-2);
+    animation: drumPulse 0.3s ease-in-out infinite alternate;
+  }
+
+  @keyframes drumPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+  }
+
+  /* Loading state */
+  .loading-text {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 40px;
+    font-size: 1.1rem;
+  }
+
+  .loading-text .spinner {
+    display: inline-block;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* Order list for the results */
+  .order-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .order-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    font-weight: 700;
+    transition: all 0.3s;
+  }
+
+  .order-item.current {
+    background: rgba(255,202,87,0.12);
+    border-color: rgba(255,202,87,0.3);
+  }
+
+  .order-item.done {
+    opacity: 0.4;
+    text-decoration: line-through;
+  }
+
+  .order-num {
+    font-family: 'Fredoka One', cursive;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 0.8rem;
+    background: rgba(255,255,255,0.1);
+    flex-shrink: 0;
+  }
+
+  .order-item.current .order-num {
+    background: var(--accent-2);
+    color: #1a1a2e;
+  }
+
+  .mark-done-btn {
+    margin-left: auto;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: white;
+    font-size: 0.75rem;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background 0.2s;
+  }
+
+  .mark-done-btn:hover {
+    background: rgba(84, 160, 255, 0.3);
+  }
+
+  /* Auto-pick all mode */
+  .mode-selector {
+    display: flex;
+    gap: 4px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    padding: 4px;
+  }
+
+  .mode-btn {
+    flex: 1;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  .mode-btn.active {
+    background: rgba(255,255,255,0.12);
+    color: white;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-orb"></div>
+<div class="bg-orb"></div>
+<div class="bg-orb"></div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="drum-roll-overlay" id="drumRoll">
+  <div class="drum-roll-text" id="drumRollText">🥁 DRUM ROLL... 🥁</div>
+</div>
+
+<div class="container">
+  <header>
+    <h1>The Wheel of Fate</h1>
+    <p><span class="subtitle-emoji">🎰</span> Who's giving the weekly update? <span class="subtitle-emoji">🎰</span></p>
+  </header>
+
+  <div class="main-layout" id="app">
+    <div class="loading-text">
+      <span class="spinner">🌀</span> Summoning team members from the blockchain...
+    </div>
+  </div>
+
+  <footer>
+    Made with ❤️ and questionable life choices | No team members were harmed in the making of this wheel
+  </footer>
+</div>
+
+<script>
+// ============= CONFIG =============
+const TEAM_URL = 'https://raw.githubusercontent.com/ethereum/protocol-prototyping-site/refs/heads/main/TEAM_MEMBERS.txt';
+
+const COLORS = [
+  '#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff', '#5f27cd', '#01a3a4',
+  '#f368e0', '#ff6348', '#7bed9f', '#70a1ff', '#eccc68'
+];
+
+const EMOJIS = ['🦊', '🐼', '🦄', '🐸', '🦁', '🐙', '🦋', '🐳', '🦜', '🐺', '🦈', '🐲'];
+
+const FUNNY_SUBTITLES = [
+  "may the odds be ever in your favor!",
+  "chosen by the blockchain gods!",
+  "it is written in the smart contract!",
+  "the Merkle tree has spoken!",
+  "consensus achieved!",
+  "the validator has chosen!",
+  "proof of update submitted!",
+  "the gas fees have decided!",
+  "finalized on-chain!",
+  "this is the wei!",
+];
+
+const EXCUSES = [
+  "Got lost in a rebase and hasn't found their way back",
+  "Currently debugging a bug that only appears on full moons",
+  "Fell into a Wikipedia rabbit hole about Byzantine fault tolerance",
+  "Their cat pushed their laptop off the desk... again",
+  "Stuck in an infinite loop (not the code kind)",
+  "Claimed their proof-of-work took too long",
+  "Accidentally deployed to mainnet instead of joining the call",
+  "Time zone confusion - thinks it's tomorrow already",
+  "Their VPN is routing through 1997",
+  "Ran out of gas (literally, not Ethereum gas)",
+  "Claims to be 'syncing' - expected time: 47 hours",
+  "Their node is still processing the Genesis block",
+  "Stuck in a consensus failure with their alarm clock",
+];
+
+const FUN_FACTS = [
+  "Fun fact: A mass randomly selected is equally likely, but feels more dramatic with a wheel!",
+  "Did you know? The probability of being picked twice in a row is... well, it depends on the wheel.",
+  "Pro tip: If you don't want to be picked, simply cease to exist.",
+  "Statistically, someone has to go first. Today it's personal.",
+  "The wheel is fair. The wheel is just. The wheel knows all.",
+  "Legend says if you spin the wheel backwards, time reverses.",
+  "This wheel has better uptime than most L2s.",
+  "The entropy source for this wheel is your collective anxiety.",
+];
+
+// ============= STATE =============
+let members = [];
+let presentMembers = new Set();
+let history = [];
+let spinning = false;
+let soundEnabled = true;
+let mode = 'single'; // 'single' or 'all'
+let fullOrder = [];
+let currentOrderIndex = 0;
+
+// Audio context for sounds
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTick() {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = 800 + Math.random() * 400;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.05);
+  } catch(e) {}
+}
+
+function playWin() {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioCtx();
+    const notes = [523, 659, 784, 1047];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      osc.type = 'sine';
+      gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.3);
+      osc.start(ctx.currentTime + i * 0.12);
+      osc.stop(ctx.currentTime + i * 0.12 + 0.3);
+    });
+  } catch(e) {}
+}
+
+// ============= CONFETTI =============
+const confettiCanvas = document.getElementById('confetti-canvas');
+const confettiCtx = confettiCanvas.getContext('2d');
+let confettiPieces = [];
+let confettiAnimating = false;
+
+function resizeConfetti() {
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeConfetti);
+resizeConfetti();
+
+function launchConfetti() {
+  confettiPieces = [];
+  for (let i = 0; i < 150; i++) {
+    confettiPieces.push({
+      x: Math.random() * confettiCanvas.width,
+      y: -20 - Math.random() * 200,
+      w: 6 + Math.random() * 6,
+      h: 10 + Math.random() * 8,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      rotation: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 10,
+      vx: (Math.random() - 0.5) * 4,
+      vy: 2 + Math.random() * 4,
+      gravity: 0.05 + Math.random() * 0.05,
+    });
+  }
+  if (!confettiAnimating) {
+    confettiAnimating = true;
+    animateConfetti();
+  }
+}
+
+function animateConfetti() {
+  confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  let alive = false;
+  confettiPieces.forEach(p => {
+    if (p.y > confettiCanvas.height + 50) return;
+    alive = true;
+    p.x += p.vx;
+    p.vy += p.gravity;
+    p.y += p.vy;
+    p.rotation += p.rotSpeed;
+    confettiCtx.save();
+    confettiCtx.translate(p.x, p.y);
+    confettiCtx.rotate(p.rotation * Math.PI / 180);
+    confettiCtx.fillStyle = p.color;
+    confettiCtx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    confettiCtx.restore();
+  });
+  if (alive) {
+    requestAnimationFrame(animateConfetti);
+  } else {
+    confettiAnimating = false;
+    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  }
+}
+
+// ============= WHEEL DRAWING =============
+let wheelCanvas, wheelCtx;
+let wheelRotation = 0;
+
+function getActiveMembers() {
+  return members.filter(m => presentMembers.has(m));
+}
+
+function drawWheel() {
+  if (!wheelCanvas) return;
+  const active = getActiveMembers();
+  const size = wheelCanvas.width;
+  const center = size / 2;
+  const radius = size / 2 - 8;
+
+  wheelCtx.clearRect(0, 0, size, size);
+
+  if (active.length === 0) {
+    wheelCtx.beginPath();
+    wheelCtx.arc(center, center, radius, 0, Math.PI * 2);
+    wheelCtx.fillStyle = 'rgba(255,255,255,0.05)';
+    wheelCtx.fill();
+    wheelCtx.strokeStyle = 'rgba(255,255,255,0.1)';
+    wheelCtx.lineWidth = 3;
+    wheelCtx.stroke();
+    wheelCtx.fillStyle = 'rgba(255,255,255,0.3)';
+    wheelCtx.font = '600 16px Nunito';
+    wheelCtx.textAlign = 'center';
+    wheelCtx.fillText('No members selected!', center, center);
+    return;
+  }
+
+  const sliceAngle = (Math.PI * 2) / active.length;
+
+  active.forEach((member, i) => {
+    const startAngle = wheelRotation + i * sliceAngle;
+    const endAngle = startAngle + sliceAngle;
+    const colorIdx = members.indexOf(member) % COLORS.length;
+
+    // Slice
+    wheelCtx.beginPath();
+    wheelCtx.moveTo(center, center);
+    wheelCtx.arc(center, center, radius, startAngle, endAngle);
+    wheelCtx.closePath();
+
+    const gradient = wheelCtx.createRadialGradient(center, center, 0, center, center, radius);
+    gradient.addColorStop(0, COLORS[colorIdx] + '88');
+    gradient.addColorStop(1, COLORS[colorIdx]);
+    wheelCtx.fillStyle = gradient;
+    wheelCtx.fill();
+
+    // Border
+    wheelCtx.strokeStyle = 'rgba(0,0,0,0.3)';
+    wheelCtx.lineWidth = 2;
+    wheelCtx.stroke();
+
+    // Text
+    wheelCtx.save();
+    wheelCtx.translate(center, center);
+    wheelCtx.rotate(startAngle + sliceAngle / 2);
+    wheelCtx.textAlign = 'right';
+    wheelCtx.fillStyle = 'white';
+    wheelCtx.font = `800 ${active.length > 6 ? 18 : 22}px Nunito`;
+    wheelCtx.shadowColor = 'rgba(0,0,0,0.5)';
+    wheelCtx.shadowBlur = 4;
+
+    const name = member.length > 14 ? member.substring(0, 12) + '..' : member;
+    wheelCtx.fillText(name, radius - 18, 5);
+    wheelCtx.restore();
+  });
+
+  // Outer ring
+  wheelCtx.beginPath();
+  wheelCtx.arc(center, center, radius, 0, Math.PI * 2);
+  wheelCtx.strokeStyle = 'rgba(255,255,255,0.15)';
+  wheelCtx.lineWidth = 4;
+  wheelCtx.stroke();
+
+  // Tick marks
+  active.forEach((_, i) => {
+    const angle = wheelRotation + i * sliceAngle;
+    wheelCtx.beginPath();
+    wheelCtx.moveTo(
+      center + Math.cos(angle) * (radius - 10),
+      center + Math.sin(angle) * (radius - 10)
+    );
+    wheelCtx.lineTo(
+      center + Math.cos(angle) * (radius + 2),
+      center + Math.sin(angle) * (radius + 2)
+    );
+    wheelCtx.strokeStyle = 'rgba(255,255,255,0.5)';
+    wheelCtx.lineWidth = 2;
+    wheelCtx.stroke();
+  });
+}
+
+// ============= SPINNING LOGIC =============
+function spinWheel() {
+  const active = getActiveMembers();
+  if (active.length < 2 || spinning) return;
+
+  spinning = true;
+  const spinBtn = document.getElementById('spinBtn');
+  const centerBtn = document.getElementById('centerBtn');
+  if (spinBtn) spinBtn.disabled = true;
+  if (centerBtn) centerBtn.style.pointerEvents = 'none';
+
+  wheelCanvas.classList.add('spinning');
+
+  const totalRotation = Math.PI * 2 * (5 + Math.random() * 5);
+  const duration = 4000 + Math.random() * 2000;
+  const startRotation = wheelRotation;
+  const startTime = performance.now();
+
+  let lastTickAngle = 0;
+  const sliceAngle = (Math.PI * 2) / active.length;
+
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = easeOutCubic(progress);
+
+    wheelRotation = startRotation + totalRotation * eased;
+
+    // Tick sound at slice boundaries
+    const currentSlice = Math.floor((wheelRotation % (Math.PI * 2)) / sliceAngle);
+    if (currentSlice !== lastTickAngle) {
+      playTick();
+      lastTickAngle = currentSlice;
+    }
+
+    drawWheel();
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      // Determine winner
+      const normalizedAngle = ((Math.PI * 2) - (wheelRotation % (Math.PI * 2)) + (Math.PI * 1.5)) % (Math.PI * 2);
+      const winnerIndex = Math.floor(normalizedAngle / sliceAngle) % active.length;
+      const winner = active[winnerIndex];
+
+      spinning = false;
+      wheelCanvas.classList.remove('spinning');
+      if (spinBtn) spinBtn.disabled = false;
+      if (centerBtn) centerBtn.style.pointerEvents = 'auto';
+
+      announceWinner(winner);
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+function announceWinner(winner) {
+  // Show drum roll briefly
+  const overlay = document.getElementById('drumRoll');
+  overlay.classList.add('visible');
+
+  setTimeout(() => {
+    overlay.classList.remove('visible');
+    playWin();
+    launchConfetti();
+
+    const subtitle = FUNNY_SUBTITLES[Math.floor(Math.random() * FUNNY_SUBTITLES.length)];
+    history.push({ name: winner, round: history.length + 1 });
+
+    if (mode === 'all') {
+      fullOrder.push(winner);
+      presentMembers.delete(winner);
+      currentOrderIndex = fullOrder.length;
+      drawWheel();
+
+      if (getActiveMembers().length > 1) {
+        // Continue spinning for remaining members
+        setTimeout(() => spinWheel(), 1500);
+      } else if (getActiveMembers().length === 1) {
+        // Last person automatically added
+        fullOrder.push(getActiveMembers()[0]);
+        presentMembers.delete(getActiveMembers()[0]);
+        drawWheel();
+      }
+    }
+
+    renderUI();
+  }, 800);
+}
+
+// ============= UI RENDERING =============
+function renderUI() {
+  const app = document.getElementById('app');
+  const active = getActiveMembers();
+  const funFact = FUN_FACTS[Math.floor(Math.random() * FUN_FACTS.length)];
+
+  app.innerHTML = `
+    <div class="sidebar">
+      <div class="card">
+        <h2>👥 Team Roster</h2>
+        <div class="member-list">
+          ${members.map((m, i) => `
+            <div class="member-item ${presentMembers.has(m) ? 'checked' : 'absent'}"
+                 onclick="toggleMember('${m.replace(/'/g, "\\'")}')">
+              <div class="avatar" style="background: ${COLORS[i % COLORS.length]}">
+                ${EMOJIS[i % EMOJIS.length]}
+              </div>
+              <span class="name">${m}</span>
+              <div class="custom-checkbox">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="quick-actions" style="margin-top: 12px;">
+          <button class="btn btn-secondary btn-small" onclick="selectAll()">All In</button>
+          <button class="btn btn-secondary btn-small" onclick="selectNone()">All Out</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>⚙️ Settings</h2>
+        <div class="mode-selector">
+          <button class="mode-btn ${mode === 'single' ? 'active' : ''}" onclick="setMode('single')">Pick One</button>
+          <button class="mode-btn ${mode === 'all' ? 'active' : ''}" onclick="setMode('all')">Full Order</button>
+        </div>
+        <div class="toggle-row" style="margin-top: 10px;">
+          <span class="toggle-label">🔊 Sound FX</span>
+          <div class="toggle-switch ${soundEnabled ? 'active' : ''}" onclick="toggleSound()"></div>
+        </div>
+      </div>
+
+      ${history.length > 0 ? `
+      <div class="card">
+        <h2>📜 History</h2>
+        <div class="history-list">
+          ${history.map(h => `
+            <div class="history-item">
+              <span class="round-num">#${h.round}</span>
+              <span class="history-name">${h.name}</span>
+            </div>
+          `).reverse().join('')}
+        </div>
+        <button class="btn btn-secondary btn-small" style="margin-top: 10px;" onclick="clearHistory()">Clear History</button>
+      </div>
+      ` : ''}
+
+      <div class="card">
+        <h2>🤔 Absence Excuse Generator</h2>
+        <div class="excuse-box" id="excuseBox">
+          ${members.filter(m => !presentMembers.has(m)).length > 0
+            ? generateExcuse()
+            : "Everyone's here! No excuses needed... suspicious. 🤨"}
+        </div>
+        ${members.filter(m => !presentMembers.has(m)).length > 0 ? `
+        <button class="btn btn-secondary btn-small" style="margin-top: 10px;" onclick="rerollExcuse()">🎲 New Excuse</button>
+        ` : ''}
+      </div>
+    </div>
+
+    <div class="wheel-area">
+      <div class="stats-bar">
+        <div class="stat-badge">👥 ${active.length} / ${members.length} present</div>
+        <div class="stat-badge">🎰 ${history.length} spins today</div>
+      </div>
+
+      <div class="wheel-container">
+        <div class="pointer">
+          <svg viewBox="0 0 40 45">
+            <polygon points="20,45 6,0 34,0" fill="#feca57" stroke="#fff" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="wheel-wrapper">
+          <canvas id="wheel" width="500" height="500"></canvas>
+          <button class="wheel-center-btn" id="centerBtn" onclick="handleSpin()">
+            SPIN!
+          </button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="spinBtn" onclick="handleSpin()"
+              ${active.length < 2 || spinning ? 'disabled' : ''}>
+        🎡 ${mode === 'all' ? 'Determine Full Order!' : 'Spin the Wheel!'}
+      </button>
+
+      <div class="result-display">
+        ${mode === 'single' && history.length > 0 ? `
+          <div class="chosen-name">${history[history.length - 1].name}</div>
+          <div class="chosen-subtitle">${FUNNY_SUBTITLES[Math.floor(Math.random() * FUNNY_SUBTITLES.length)]}</div>
+        ` : ''}
+      </div>
+
+      ${fullOrder.length > 0 ? `
+      <div class="card" style="width: 100%; max-width: 400px;">
+        <h2>📋 Update Order</h2>
+        <div class="order-list">
+          ${fullOrder.map((name, i) => `
+            <div class="order-item ${i === currentOrderIndex ? 'current' : ''} ${i < currentOrderIndex ? 'done' : ''}">
+              <div class="order-num">${i + 1}</div>
+              <span>${name}</span>
+              ${i === currentOrderIndex ? `<button class="mark-done-btn" onclick="markDone()">Done ✓</button>` : ''}
+            </div>
+          `).join('')}
+        </div>
+        <button class="btn btn-secondary btn-small" style="margin-top: 12px;" onclick="resetOrder()">🔄 Reset Order</button>
+      </div>
+      ` : ''}
+
+      <div class="fun-fact">${funFact}</div>
+    </div>
+  `;
+
+  // Re-init wheel canvas
+  wheelCanvas = document.getElementById('wheel');
+  if (wheelCanvas) {
+    wheelCtx = wheelCanvas.getContext('2d');
+    drawWheel();
+  }
+}
+
+function generateExcuse() {
+  const absent = members.filter(m => !presentMembers.has(m));
+  if (absent.length === 0) return '';
+  const person = absent[Math.floor(Math.random() * absent.length)];
+  const excuse = EXCUSES[Math.floor(Math.random() * EXCUSES.length)];
+  return `<strong>${person}</strong>: ${excuse}`;
+}
+
+function rerollExcuse() {
+  const box = document.getElementById('excuseBox');
+  if (box) {
+    box.innerHTML = generateExcuse() || "Everyone's here!";
+  }
+}
+
+// ============= INTERACTIONS =============
+function toggleMember(name) {
+  if (spinning) return;
+  if (presentMembers.has(name)) {
+    presentMembers.delete(name);
+  } else {
+    presentMembers.add(name);
+  }
+  if (mode === 'all') resetOrder();
+  renderUI();
+}
+
+function selectAll() {
+  members.forEach(m => presentMembers.add(m));
+  if (mode === 'all') resetOrder();
+  renderUI();
+}
+
+function selectNone() {
+  presentMembers.clear();
+  if (mode === 'all') resetOrder();
+  renderUI();
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  renderUI();
+}
+
+function setMode(m) {
+  mode = m;
+  fullOrder = [];
+  currentOrderIndex = 0;
+  // Restore all present members
+  members.forEach(mem => {
+    if (!presentMembers.has(mem)) {
+      // keep absent ones absent
+    }
+  });
+  renderUI();
+}
+
+function handleSpin() {
+  if (spinning) return;
+  const active = getActiveMembers();
+  if (active.length < 2) return;
+
+  if (mode === 'all') {
+    fullOrder = [];
+    currentOrderIndex = 0;
+    // We need to save and restore present members for "all" mode
+    window._savedPresent = new Set(presentMembers);
+  }
+
+  spinWheel();
+}
+
+function markDone() {
+  currentOrderIndex++;
+  renderUI();
+}
+
+function resetOrder() {
+  fullOrder = [];
+  currentOrderIndex = 0;
+  if (window._savedPresent) {
+    presentMembers = new Set(window._savedPresent);
+    window._savedPresent = null;
+  }
+  renderUI();
+}
+
+function clearHistory() {
+  history = [];
+  renderUI();
+}
+
+// ============= INIT =============
+async function init() {
+  try {
+    const resp = await fetch(TEAM_URL);
+    const text = await resp.text();
+    members = text.split('\n')
+      .map(l => l.trim())
+      .filter(l => l.length > 0 && !l.startsWith('#'))
+      .map(l => {
+        const parts = l.split('/');
+        // Format: username/repo-name/display name/twitter handle
+        return parts.length >= 3 ? parts[2].trim() : l.trim();
+      })
+      .filter(n => n.length > 0);
+    members.forEach(m => presentMembers.add(m));
+    renderUI();
+  } catch(e) {
+    console.error('Failed to fetch team members:', e);
+    // Fallback
+    members = ['Toni Wahrstätter', 'Carl Beekhuizen', 'Jochem Brouwer', 'Milos Stankovic', 'raxhvl', 'Jihoon Song', 'Bharath Vedartham'];
+    members.forEach(m => presentMembers.add(m));
+    renderUI();
+  }
+}
+
+init();
+</script>
+</body>
+</html>
